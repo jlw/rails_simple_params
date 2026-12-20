@@ -1,5 +1,14 @@
 # Change Log
 
+## [3.0.0 (2026-12-19)](https://github.com/jlw/rails_simple_params/compare/v2.3.0...v3.0.0)
+
+### Changes
+
+- **Breaking:** `Integer` params are now always parsed as base 10 (octal/hex/binary values rejected)
+- **Breaking:** `custom:` must now respond to `#call` and return truthy for valid values
+- DRY type maps and near-duplicate classes
+- Fix internal validation API (do not rely on initializer side-effects)
+
 ## [2.3.0 (2026-11-22)](https://github.com/jlw/rails_simple_params/compare/v2.2.0...v2.3.0)
 
 ### Changes
