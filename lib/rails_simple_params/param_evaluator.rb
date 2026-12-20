@@ -14,7 +14,7 @@ module RailsSimpleParams
       return unless evaluate?(name, options)
 
       parameter_name = @context ? "#{@context}[#{name}]" : name
-      ConfigCheck.new(parameter_name, type, options)
+      ConfigCheck.validate!(parameter_name, type, options)
       parameter = RailsSimpleParams::Parameter.new(
         name: parameter_name,
         value: coerce(parameter_name, params[name], type, options),

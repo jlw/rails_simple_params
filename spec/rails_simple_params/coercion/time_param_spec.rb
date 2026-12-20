@@ -1,20 +1,20 @@
 require 'spec_helper'
 
 describe RailsSimpleParams::Coercion::TimeParam do
-  describe '.new' do
-    let(:param)   { 'foo' }
+  describe '#coerce argument checks' do
+    let(:param)   { '2024-01-15 10:30:00' }
     let(:options) { {} }
     subject { described_class }
 
     shared_examples 'does not raise an error' do
       it 'does not raise an error' do
-        expect { subject.new(param: param, type: type, options: options) }.to_not raise_error
+        expect { subject.new(param: param, type: type, options: options).coerce }.to_not raise_error
       end
     end
 
     shared_examples 'raises ArgumentError' do
       it 'raises ArgumentError' do
-        expect { subject.new(param: param, type: type, options: options) }.to raise_error ArgumentError
+        expect { subject.new(param: param, type: type, options: options).coerce }.to raise_error ArgumentError
       end
     end
 

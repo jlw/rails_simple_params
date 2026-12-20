@@ -9,6 +9,9 @@ module RailsSimpleParams
         @param = param
         @options = options
         @type = type
+      end
+
+      def validate!
         validate_custom
         configuration_validation
       end

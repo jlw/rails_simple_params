@@ -4,6 +4,8 @@ module RailsSimpleParams
   class Coercion
     class HashParam < Base
       def coerce
+        validate_arguments!
+
         return param if param.is_a?(ActionController::Parameters)
         raise ArgumentError unless param.respond_to?(:split)
 
@@ -12,7 +14,7 @@ module RailsSimpleParams
 
       private
 
-      def argument_validation
+      def validate_arguments!
         raise ArgumentError unless type == Hash
       end
     end

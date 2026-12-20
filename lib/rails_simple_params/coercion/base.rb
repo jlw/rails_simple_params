@@ -9,16 +9,11 @@ module RailsSimpleParams
         @param = param
         @options = options
         @type = type
-        argument_validation
       end
 
       def coerce
         raise NotImplementedError, "you must implement #coerce in #{self.class.name}"
       end
-
-      private
-
-      def argument_validation; end
     end
   end
 end
