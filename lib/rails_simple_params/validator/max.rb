@@ -1,21 +1,13 @@
 # frozen_string_literal: true
 
+require_relative 'bound'
+
 module RailsSimpleParams
   class Validator
-    class Max < Validator
-      def valid_value?
-        value.nil? || options[:max] >= value
-      end
-
-      private
-
-      def error_message
-        "#{name} cannot be greater than #{options[:max]}"
-      end
-
-      def exception_class
-        TooLarge
-      end
+    class Max < Bound
+      bound :max, :>=,
+            message: '%<name>s cannot be greater than %<limit>s',
+            exception: TooLarge
     end
   end
 end

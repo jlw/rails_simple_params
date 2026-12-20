@@ -1,18 +1,9 @@
 # frozen_string_literal: true
 
+require_relative 'unconstrained_param'
+
 module RailsSimpleParams
   class ConfigCheck
-    class BooleanParam < Base
-      private
-
-      def configuration_validation
-        reject :format
-        reject :in
-        reject :max
-        reject :max_length
-        reject :min
-        reject :min_length
-      end
-    end
+    class BooleanParam < UnconstrainedParam; end
   end
 end

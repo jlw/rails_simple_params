@@ -1,21 +1,14 @@
 # frozen_string_literal: true
 
+require_relative 'bound'
+
 module RailsSimpleParams
   class Validator
-    class MaxLength < Validator
-      def valid_value?
-        value.nil? || options[:max_length] >= value.length
-      end
-
-      private
-
-      def error_message
-        "#{name} cannot be longer than #{options[:max_length]} characters"
-      end
-
-      def exception_class
-        TooLong
-      end
+    class MaxLength < Bound
+      bound :max_length, :>=,
+            message: '%<name>s cannot be longer than %<limit>s characters',
+            exception: TooLong,
+            measure: :length
     end
   end
 end

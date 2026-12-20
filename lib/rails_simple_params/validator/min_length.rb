@@ -1,21 +1,14 @@
 # frozen_string_literal: true
 
+require_relative 'bound'
+
 module RailsSimpleParams
   class Validator
-    class MinLength < Validator
-      def valid_value?
-        value.nil? || options[:min_length] <= value.length
-      end
-
-      private
-
-      def error_message
-        "#{name} cannot be shorter than #{options[:min_length]} characters"
-      end
-
-      def exception_class
-        TooShort
-      end
+    class MinLength < Bound
+      bound :min_length, :<=,
+            message: '%<name>s cannot be shorter than %<limit>s characters',
+            exception: TooShort,
+            measure: :length
     end
   end
 end

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'rails_simple_params/exceptions'
 require 'rails_simple_params/param'
 require 'rails_simple_params/config_check/base'
 Dir[File.join(__dir__, 'rails_simple_params/config_check', '*.rb')].each { |file| require file }

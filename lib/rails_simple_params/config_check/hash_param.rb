@@ -1,18 +1,9 @@
 # frozen_string_literal: true
 
+require_relative 'unconstrained_param'
+
 module RailsSimpleParams
   class ConfigCheck
-    class HashParam < Base
-      private
-
-      def configuration_validation
-        reject :format
-        reject :in
-        reject :max
-        reject :max_length
-        reject :min
-        reject :min_length
-      end
-    end
+    class HashParam < UnconstrainedParam; end
   end
 end
