@@ -109,6 +109,7 @@ may use the [rescue_from][method-rescue-from] method in your controller to catch
 this kind of exception.
 
 - `blank`
+- `custom` (a callable that returns truthy when the value is valid)
 - `format`
 - `is`
 - `in` (for arrays / ranges / sets)
@@ -118,16 +119,26 @@ this kind of exception.
 
 Format regular expressions should always use `\A` and `\z` anchors.
 
-File uploads are always rejected: if a declared parameter (including one nested
-in a `Hash` or `Array` block) receives an uploaded file, `RailsSimpleParams::FileUpload`
-is raised regardless of the declared type. Parameters you don't declare with
-`param!` are not inspected.
+A `custom` callable receives the coerced value and must return a truthy value
+for the parameter to be valid. A falsey return (`false` or `nil`) raises
+`RailsSimpleParams::InvalidParameter` with the message "`name` is invalid".
+The callable may also raise its own `InvalidParameter` (or subclass) to reject
+the value with a more specific error.
+
+```ruby
+param! :page_size, Integer, custom: ->(v) { (v % 10).zero? }, message: 'page_size must be a multiple of 10'
+```
 
 Customize exception message with option `:message`
 
 ```ruby
 param! :q, String, required: true, message: 'Query not specified'
 ```
+
+File uploads are always rejected: if a declared parameter (including one nested
+in a `Hash` or `Array` block) receives an uploaded file, `RailsSimpleParams::FileUpload`
+is raised regardless of the declared type. Parameters you don't declare with
+`param!` are not inspected.
 
 ### Defaults and Transformations
 

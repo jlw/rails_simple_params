@@ -42,6 +42,36 @@ describe RailsSimpleParams do
         end
       end
 
+      describe ':custom' do
+        it 'raises InvalidConfiguration when the value is not callable' do
+          allow(controller).to receive(:params).and_return({ 'foo' => '1' })
+          expect { controller.param! :foo, Integer, custom: :even? }.to(
+            raise_error(RailsSimpleParams::InvalidConfiguration, ':custom on foo must respond to #call') do |error|
+              expect(error.param).to eq 'foo'
+            end
+          )
+        end
+
+        it 'raises InvalidConfiguration when the value is nil' do
+          allow(controller).to receive(:params).and_return({ 'foo' => 'bar' })
+          expect { controller.param! :foo, String, custom: nil }.to(
+            raise_error(RailsSimpleParams::InvalidConfiguration, ':custom on foo must respond to #call')
+          )
+        end
+
+        it 'raises InvalidConfiguration even when the param is absent but required' do
+          allow(controller).to receive(:params).and_return({})
+          expect { controller.param! :foo, Hash, custom: 'not callable', required: true }.to(
+            raise_error(RailsSimpleParams::InvalidConfiguration, ':custom on foo must respond to #call')
+          )
+        end
+
+        it 'accepts any object that responds to #call' do
+          allow(controller).to receive(:params).and_return({ 'foo' => '2' })
+          expect { controller.param! :foo, Integer, custom: 2.method(:==) }.to_not raise_error
+        end
+      end
+
       describe ':format' do
         it 'raises InvalidConfiguration on Integer' do
           allow(controller).to receive(:params).and_return({ 'foo' => 'bar' })
@@ -1415,24 +1445,35 @@ describe RailsSimpleParams do
       end
 
       describe 'custom validator' do
-        let(:custom_validation) do
-          lambda { |v|
-            raise RailsSimpleParams::InvalidParameter, 'Number is not even' if v.odd?
-          }
-        end
+        let(:custom_validation) { :even?.to_proc }
 
-        it 'succeeds when valid' do
+        it 'succeeds when the predicate returns true' do
           allow(controller).to receive(:params).and_return({ 'number' => '50' })
           controller.param! :number, Integer, custom: custom_validation
           expect(controller.params['number']).to eq 50
         end
 
-        it 'raises when invalid' do
+        it 'raises InvalidParameter when the predicate returns false' do
           allow(controller).to receive(:params).and_return({ 'number' => '51' })
           expect { controller.param! :number, Integer, custom: custom_validation }.to(
-            raise_error(RailsSimpleParams::InvalidParameter, 'Number is not even') do |error|
-              expect(error.param).to be_nil
+            raise_error(RailsSimpleParams::InvalidParameter, 'number is invalid') do |error|
+              expect(error.param).to eq 'number'
             end
+          )
+        end
+
+        it 'uses the :message option when the predicate returns false' do
+          allow(controller).to receive(:params).and_return({ 'number' => '51' })
+          expect { controller.param! :number, Integer, custom: custom_validation, message: 'Number is not even' }.to(
+            raise_error(RailsSimpleParams::InvalidParameter, 'Number is not even')
+          )
+        end
+
+        it 'propagates an error raised by the callable' do
+          raising = ->(v) { v.even? || raise(RailsSimpleParams::InvalidParameter, 'Number is not even') }
+          allow(controller).to receive(:params).and_return({ 'number' => '51' })
+          expect { controller.param! :number, Integer, custom: raising }.to(
+            raise_error(RailsSimpleParams::InvalidParameter, 'Number is not even')
           )
         end
 
@@ -1443,11 +1484,7 @@ describe RailsSimpleParams do
       end
 
       describe 'validation order' do
-        let(:odd_check) do
-          lambda { |v|
-            raise RailsSimpleParams::InvalidParameter, 'Number is not even' if v.odd?
-          }
-        end
+        let(:odd_check) { :even?.to_proc }
 
         it 'raises MissingParameter when :is comes before :required and the param is absent' do
           allow(controller).to receive(:params).and_return({})

@@ -9,6 +9,7 @@ module RailsSimpleParams
         @param = param
         @options = options
         @type = type
+        validate_custom
         configuration_validation
       end
 
@@ -44,6 +45,13 @@ module RailsSimpleParams
         return if allowed.all? { |n| test_proc.call(n) }
 
         raise_error "#{type} param (#{param}) does not allow #{not_allowed} :in options"
+      end
+
+      def validate_custom
+        return unless options&.key?(:custom)
+        return if options[:custom].respond_to?(:call)
+
+        raise_error ":custom on #{param} must respond to #call"
       end
 
       def validate_length(key)
