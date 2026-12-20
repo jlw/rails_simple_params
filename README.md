@@ -87,7 +87,9 @@ transformed into an object of that type. For instance, if a param is `:boolean`,
 values of `'1'`, `'true'`, `'t'`, `'yes'`, and `'y'` will be automatically
 transformed into `true`. `BigDecimal` defaults to a precision of 14, and this
 can be changed by passing in the optional `precision:` argument. Any `$` and `,`
-are automatically stripped when converting to `BigDecimal`.
+are automatically stripped when converting to `BigDecimal`. `Integer` strings
+are always parsed as base 10, so leading zeros are ignored (`'010'` is `10`)
+and hex/octal/binary literals such as `'0x1A'` are rejected.
 
 - `String`
 - `Integer`

@@ -49,5 +49,41 @@ describe RailsSimpleParams::Coercion::IntegerParam do
 
       it_behaves_like 'raises ArgumentError'
     end
+
+    context 'param has a leading zero' do
+      let(:param) { '019' }
+
+      it_behaves_like 'returns an Integer'
+    end
+
+    context 'param has a leading zero and a digit that is invalid in octal' do
+      let(:param) { '08' }
+
+      it 'parses the param as base 10' do
+        expect(subject.coerce).to eq 8
+      end
+    end
+
+    context 'param is a negative number with a leading zero' do
+      let(:param) { '-010' }
+
+      it 'parses the param as base 10' do
+        expect(subject.coerce).to eq(-10)
+      end
+    end
+
+    %w[0x13 0b10011 0o23].each do |literal|
+      context "param is a non-decimal literal (#{literal})" do
+        let(:param) { literal }
+
+        it_behaves_like 'raises ArgumentError'
+      end
+    end
+
+    context 'param is already an Integer (e.g. from a JSON body)' do
+      let(:param) { 19 }
+
+      it_behaves_like 'returns an Integer'
+    end
   end
 end
