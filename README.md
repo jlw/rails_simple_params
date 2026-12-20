@@ -1,24 +1,19 @@
-# rails_simple_params
-
-_Parameter Validation & Type Coercion for Rails_
+# `rails_simple_params`<br>Parameter Validation & Type Coercion for Rails
 
 ## Introduction
 
-This library is handy if you want to validate a few numbers of parameters
-directly inside your controller.
-
-For example: you are building a search action and want to validate that the
-`sort` parameter is set and only set to something like `desc` or `asc`.
+This library is handy if you want to validate a few parameters directly inside
+your controller. For example: you are building a search action and want to
+validate that the `sort` parameter is set and only allows `desc` or `asc`.
 
 ## Important
 
-This library should not be used to validate a large number of parameters or
-parameters sent via a form or namespaced (like `params[:user][:first_name]`).
-There is already a great framework included in Rails (ActiveModel::Model) which
-can be used to create virtual classes with all the validations you already know
-and love from Rails. Remember to always try to stay in the “thin controller” rule.
+This library should not be used to validate a large number of parameters or for
+scenarios better suited to Rails' `ActiveModel::Model`, which can be used to
+create virtual classes with all the validations you already know and love from
+Rails. Remember to always try to stay in the “thin controller” rule.
 
-[See an example on how to build a contact form using ActiveModel::Model.][active-model-example]
+[See an example on how to build a contact form using `ActiveModel::Model`.][active-model-example]
 
 Sometimes it’s not practical to create an external class just to validate and
 convert a few parameters. This gem allows you to easily validate and convert
@@ -88,7 +83,7 @@ values of `'1'`, `'true'`, `'t'`, `'yes'`, and `'y'` will be automatically
 transformed into `true`. `BigDecimal` defaults to a precision of 14, and this
 can be changed by passing in the optional `precision:` argument. Any `$` and `,`
 are automatically stripped when converting to `BigDecimal`. `Integer` strings
-are always parsed as base 10, so leading zeros are ignored (`'010'` is `10`)
+are always parsed as base ten, so leading zeros are ignored (`'010'` is `10`)
 and hex/octal/binary literals such as `'0x1A'` are rejected.
 
 - `String`
@@ -104,8 +99,8 @@ and hex/octal/binary literals such as `'0x1A'` are rejected.
 
 Encapsulate business logic in a consistent way with validations. If a parameter
 does not satisfy a particular condition, an exception
-(RailsSimpleParams::InvalidParameter or one of its subclasses) is raised. You
-may use the [rescue_from][method-rescue-from] method in your controller to catch
+(`RailsSimpleParams::InvalidParameter` or one of its subclasses) is raised. You
+may use the [`rescue_from`][method-rescue-from] method in your controller to catch
 this kind of exception.
 
 - `blank`
@@ -121,7 +116,7 @@ Format regular expressions should always use `\A` and `\z` anchors.
 
 A `custom` callable receives the coerced value and must return a truthy value
 for the parameter to be valid. A falsey return (`false` or `nil`) raises
-`RailsSimpleParams::InvalidParameter` with the message "`name` is invalid".
+`RailsSimpleParams::InvalidParameter` with the message "`#{name}` is invalid".
 The callable may also raise its own `InvalidParameter` (or subclass) to reject
 the value with a more specific error.
 
@@ -162,7 +157,7 @@ param! :offset, Integer, min: 0, transform: lambda {|n| n - (n % 10)}
 
 ### Nested Attributes
 
-rails_simple_params allows you to apply any of the above mentioned validations
+`rails_simple_params` allows you to apply any of the above mentioned validations
 to attributes nested in hashes:
 
 ```ruby
@@ -207,7 +202,7 @@ end
 
 ## License
 
-rails_simple_params is available under the MIT license. See the LICENSE file for more info.
+`rails_simple_params` is available under the MIT license. See the LICENSE file for more info.
 
 [active-model-example]: http://blog.remarkablelabs.com/2012/12/activemodel-model-rails-4-countdown-to-2013
 [gem-rails-param]: https://github.com/nicolasblanco/rails_param
