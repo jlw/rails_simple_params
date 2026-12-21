@@ -4,18 +4,18 @@ versions=('3.3.14' '3.4.13' '4.0.10')
 
 switcher=`which asdf`
 if [[ $switcher = *[!\ ]* ]]; then
-  verb="current ruby"
-  install_verb="install ruby"
+  switch="set ruby"
+  install="install ruby"
 else
   switcher=`which rbenv`
   if [[ $switcher = *[!\ ]* ]]; then
-    verb="local"
-    install_verb="install"
+    switch="local"
+    install="install"
   else
     switcher=`which rvm`
     if [[ $switcher = *[!\ ]* ]]; then
-      verb="use"
-      install_verb="install"
+      switch="use"
+      install="install"
     else
       echo "Please install asdf, rbenv, or rvm"
       exit 1
@@ -28,8 +28,8 @@ case "$1" in
     for version in ${versions[@]}
     do
       echo "Ensure Ruby $version installed and bundled"
-      eval "$switcher $install_verb $version"
-      eval "$switcher $verb $version"
+      eval "$switcher $install $version"
+      eval "$switcher $switch $version"
       bundle install
     done
     ;;
@@ -38,7 +38,7 @@ case "$1" in
     for version in ${versions[@]}
     do
       echo "Appraisal install for Ruby $version"
-      eval "$switcher $verb $version"
+      eval "$switcher $switch $version"
       bundle exec appraisal install
     done
     ;;
@@ -47,7 +47,7 @@ case "$1" in
     for version in ${versions[@]}
     do
       echo "Run appraisal specs with Ruby $version"
-      eval "$switcher $verb $version"
+      eval "$switcher $switch $version"
       bundle exec appraisal rspec
     done
     ;;
