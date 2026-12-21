@@ -130,10 +130,10 @@ Customize exception message with option `:message`
 param! :q, String, required: true, message: 'Query not specified'
 ```
 
-File uploads are always rejected: if a declared parameter (including one nested
-in a `Hash` or `Array` block) receives an uploaded file, `RailsSimpleParams::FileUpload`
-is raised regardless of the declared type. Parameters you don't declare with
-`param!` are not inspected.
+File uploads are outside the scope of this gem and always rejected: if a
+declared parameter (including one nested in a `Hash` or `Array` block) receives
+an uploaded file, `RailsSimpleParams::FileUpload` is raised regardless of the
+declared type. Parameters you don't declare with `param!` are not inspected.
 
 ### Defaults and Transformations
 
