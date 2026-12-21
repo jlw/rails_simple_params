@@ -1,5 +1,11 @@
 # Change Log
 
+## [3.1.0 (2026-12-21)](https://github.com/jlw/rails_simple_params/compare/v3.0.0...v3.1.0)
+
+### Changes
+
+- Reject null bytes by default
+
 ## [3.0.0 (2026-12-19)](https://github.com/jlw/rails_simple_params/compare/v2.3.0...v3.0.0)
 
 ### Changes
