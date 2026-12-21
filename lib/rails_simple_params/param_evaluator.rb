@@ -9,12 +9,14 @@ module RailsSimpleParams
       @context = context
     end
 
-    def param!(name, type, options = {}, &) # rubocop:disable Metrics/MethodLength
+    def param!(name, type, options = {}, &) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
       name = name.to_s unless name.is_a?(Integer)
       return unless evaluate?(name, options)
 
       parameter_name = @context ? "#{@context}[#{name}]" : name
       ConfigCheck.validate!(parameter_name, type, options)
+      # with a block, the nested params check their own values (and may allow null bytes)
+      reject_null_bytes!(parameter_name, params[name], type, options) unless block_given?
       parameter = RailsSimpleParams::Parameter.new(
         name: parameter_name,
         value: coerce(parameter_name, params[name], type, options),
@@ -57,6 +59,10 @@ module RailsSimpleParams
       return unless param.respond_to?(:original_filename) && param.respond_to?(:tempfile)
 
       raise FileUpload.new("#{param_name} does not allow file uploads", param: param_name, options: options)
+    end
+
+    def reject_null_bytes!(param_name, param, type, options)
+      Validator::NullByte.new(Parameter.new(name: param_name, value: param, type:, options:)).valid!
     end
 
     def recurse(element, context, index = nil)

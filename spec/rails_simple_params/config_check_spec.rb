@@ -17,6 +17,21 @@ describe RailsSimpleParams::ConfigCheck do
         raise_error(RailsSimpleParams::InvalidConfiguration, 'Symbol is not a supported type for foo')
       )
     end
+
+    [String, Integer, Float, BigDecimal, :boolean, Array, Hash, Date, Time,
+     DateTime].product([true, false]).each do |type, allowed|
+      it "accepts allow_null_bytes: #{allowed} for #{type}" do
+        expect { described_class.validate!('foo', type, { allow_null_bytes: allowed }) }.to_not raise_error
+      end
+    end
+
+    [nil, 'true', 1].each do |allowed|
+      it "raises InvalidConfiguration for allow_null_bytes: #{allowed.inspect}" do
+        expect { described_class.validate!('foo', String, { allow_null_bytes: allowed }) }.to(
+          raise_error(RailsSimpleParams::InvalidConfiguration, ':allow_null_bytes on foo must be true or false')
+        )
+      end
+    end
   end
 
   describe RailsSimpleParams::ConfigCheck::IntegerParam do

@@ -89,4 +89,14 @@ class FakeController < ActionController::Base
 
     render plain: :upload
   end
+
+  def null_bytes
+    param! :q, String
+    param! :raw, String, allow_null_bytes: true
+    param! :book, Hash do |b|
+      b.param! :title, String
+    end
+
+    render plain: :null_bytes
+  end
 end

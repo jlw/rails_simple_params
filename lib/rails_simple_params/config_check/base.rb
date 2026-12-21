@@ -13,6 +13,7 @@ module RailsSimpleParams
 
       def validate!
         validate_custom
+        validate_allow_null_bytes
         configuration_validation
       end
 
@@ -48,6 +49,13 @@ module RailsSimpleParams
         return if allowed.all? { |n| test_proc.call(n) }
 
         raise_error "#{type} param (#{param}) does not allow #{not_allowed} :in options"
+      end
+
+      def validate_allow_null_bytes
+        return unless options&.key?(:allow_null_bytes)
+        return if [true, false].include?(options[:allow_null_bytes])
+
+        raise_error ":allow_null_bytes on #{param} must be true or false"
       end
 
       def validate_custom

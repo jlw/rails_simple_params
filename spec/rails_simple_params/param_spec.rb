@@ -591,6 +591,72 @@ describe RailsSimpleParams do
       end
     end
 
+    describe 'null bytes' do
+      [String, Integer, Float, BigDecimal, :boolean, Array, Hash, Date, Time, DateTime].each do |type|
+        it "raises NullByte when a #{type} param contains a null byte" do
+          allow(controller).to receive(:params).and_return({ 'foo' => "1\0" })
+          expect { controller.param! :foo, type }.to(
+            raise_error(RailsSimpleParams::NullByte, 'foo cannot contain null bytes') do |error|
+              expect(error.param).to eq 'foo'
+            end
+          )
+        end
+      end
+
+      it 'checks the raw input, before coercion can truncate it' do
+        allow(controller).to receive(:params).and_return({ 'foo' => "2020-01-01\0junk" })
+        expect { controller.param! :foo, Date }.to raise_error(RailsSimpleParams::NullByte)
+      end
+
+      it 'does not check a developer-supplied default' do
+        allow(controller).to receive(:params).and_return({})
+        expect { controller.param! :foo, String, default: "a\0" }.to_not raise_error
+      end
+
+      it 'allows null bytes with allow_null_bytes: true' do
+        allow(controller).to receive(:params).and_return({ 'foo' => "a\0b" })
+        controller.param! :foo, String, allow_null_bytes: true
+        expect(controller.params['foo']).to eq "a\0b"
+      end
+
+      it 'scans Array elements when no block is given' do
+        allow(controller).to receive(:params).and_return({ 'foo' => ['a', "b\0"] })
+        expect { controller.param! :foo, Array }.to raise_error(RailsSimpleParams::NullByte, 'foo cannot contain null bytes')
+      end
+
+      it 'scans Hash values when no block is given' do
+        allow(controller).to receive(:params).and_return({ 'foo' => { 'a' => "b\0" } })
+        expect { controller.param! :foo, Hash }.to raise_error(RailsSimpleParams::NullByte, 'foo cannot contain null bytes')
+      end
+
+      it 'reports the nested name of a Hash param' do
+        allow(controller).to receive(:params).and_return({ 'foo' => { 'a' => "b\0" } })
+        expect { controller.param!(:foo, Hash) { |f| f.param! :a, String } }.to(
+          raise_error(RailsSimpleParams::NullByte, 'foo[a] cannot contain null bytes')
+        )
+      end
+
+      it 'reports the index of an Array element' do
+        allow(controller).to receive(:params).and_return({ 'foo' => ['a', "b\0"] })
+        expect { controller.param!(:foo, Array) { |f, i| f.param! i, String } }.to(
+          raise_error(RailsSimpleParams::NullByte, 'foo[1] cannot contain null bytes')
+        )
+      end
+
+      it 'lets nested params allow null bytes' do
+        allow(controller).to receive(:params).and_return({ 'foo' => { 'a' => "b\0" } })
+        controller.param!(:foo, Hash) { |f| f.param! :a, String, allow_null_bytes: true }
+        expect(controller.params['foo']['a']).to eq "b\0"
+      end
+
+      it 'uses the custom :message option' do
+        allow(controller).to receive(:params).and_return({ 'foo' => "a\0" })
+        expect { controller.param! :foo, String, message: 'no nulls' }.to(
+          raise_error(RailsSimpleParams::NullByte, 'no nulls')
+        )
+      end
+    end
+
     describe 'coerce' do
       describe 'String' do
         it 'will convert to String' do

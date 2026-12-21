@@ -24,6 +24,7 @@ module RailsSimpleParams
   class InvalidOption < InvalidParameter; end
   class InvalidType < InvalidParameter; end
   class MissingParameter < InvalidParameter; end
+  class NullByte < InvalidParameter; end
   class OutOfRange < InvalidParameter; end
   class TooLarge < InvalidParameter; end
   class TooLong < InvalidParameter; end

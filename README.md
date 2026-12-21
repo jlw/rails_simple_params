@@ -50,6 +50,7 @@ exception classes:
 - `RailsSimpleParams::InvalidOption`
 - `RailsSimpleParams::InvalidType`
 - `RailsSimpleParams::MissingParameter`
+- `RailsSimpleParams::NullByte`
 - `RailsSimpleParams::OutOfRange`
 - `RailsSimpleParams::TooLarge`
 - `RailsSimpleParams::TooLong`
@@ -128,6 +129,14 @@ Customize exception message with option `:message`
 
 ```ruby
 param! :q, String, required: true, message: 'Query not specified'
+```
+
+Null bytes are rejected by default with `RailsSimpleParams::NullByte`. If you
+have parameters that should accept null bytes
+(e.g. multi-byte string encodings), add `allow_null_bytes`:
+
+```ruby
+param! :q, String, required: true, allow_null_bytes: true
 ```
 
 File uploads are outside the scope of this gem and always rejected: if a

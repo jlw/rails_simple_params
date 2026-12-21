@@ -227,4 +227,28 @@ describe FakeController, type: :controller do
         .not_to raise_error
     end
   end
+
+  describe 'null bytes' do
+    it 'raises NullByte for a top-level param' do
+      expect { post :null_bytes, **prepare_params(q: "a\0b") }.to raise_error(
+        RailsSimpleParams::NullByte, 'q cannot contain null bytes'
+      ) { |error| expect(error.param).to eq 'q' }
+    end
+
+    it 'raises NullByte for a nested hash param' do
+      expect { post :null_bytes, **prepare_params(book: { title: "a\0" }) }.to raise_error(
+        RailsSimpleParams::NullByte, 'book[title] cannot contain null bytes'
+      )
+    end
+
+    it 'is rescuable as InvalidParameter' do
+      expect { post :null_bytes, **prepare_params(q: "\0") }.to raise_error(RailsSimpleParams::InvalidParameter)
+    end
+
+    it 'allows null bytes with allow_null_bytes: true' do
+      post :null_bytes, **prepare_params(raw: "a\0b")
+
+      expect(controller.params[:raw]).to eq "a\0b"
+    end
+  end
 end

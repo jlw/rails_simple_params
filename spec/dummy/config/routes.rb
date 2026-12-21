@@ -10,4 +10,5 @@ Rails.application.routes.draw do
   post '/fake/array_optional_element' => 'fake#array_optional_element'
   post '/fake/array_required_element' => 'fake#array_required_element'
   post '/fake/upload' => 'fake#upload'
+  post '/fake/null_bytes' => 'fake#null_bytes'
 end
